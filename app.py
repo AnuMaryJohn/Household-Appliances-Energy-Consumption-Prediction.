@@ -3,88 +3,225 @@ from PIL import Image
 import joblib
 import numpy as np
 import pandas as pd
-from datetime import datetime, time
 
 model = joblib.load('prediction_model.pkl')
 scaler = joblib.load('scaler.pkl')
 
-st.set_page_config(page_title='Appliances Energy Consumption Prediction Gradient Boosting', page_icon="🏠", layout='Centered')
+st.set_page_config(
+    page_title='Appliances Energy Consumption Prediction Gradient Boosting', 
+    page_icon="🏠", 
+    layout='centered'
+)
+
+st.markdown("""
+<style>
+
+/* Application background */
+.stApp {
+    background: linear-gradient(
+        135deg,
+        #101B2D,
+        #162B46,
+        #1D3557
+    );
+}
+
+/* Main title */
+h1 {
+    color: #FFFFFF !important;
+    font-size: 38px !important;
+    font-weight: 800 !important;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+/* Subheadings */
+h2 {
+    color: #38BDF8 !important;
+    font-size: 27px !important;
+    font-weight: bold;
+}
+h3{
+    color: #FBBF24 !important;
+    font-size: 22px !important;
+    font-weight: bold;
+}
+
+/* Normal text */
+p {
+    color: #E2E8F0 !important;
+    font-size: 16px;
+}
+
+/* Input labels */
+label {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    font-size: 15px !important;
+}
+
+/* Input fields */
+div[data-baseweb="input"] input {
+    background-color: #FFFFFF !important;
+    color: #172554 !important;
+    border-radius: 8px !important;
+    font-size: 16px !important;
+    border: 2px solid #38BDF8 !important;
+}
+
+/*Input Box Hover*/
+div[data-baseweb="input"] :focus-within {
+    border: 2px solid #FBBF24 !important;
+    border-radius: 8px !important;
+}
+
+/* Prediction button */
+.stButton > button {
+
+    background: linear-gradient(
+        90deg,
+        #FF8C42,
+        #FF6B35
+    ) !important;
+
+    color: #FFFFFF !important;
+
+    font-size: 19px !important;
+    font-weight: bold !important;
+
+    border-radius: 12px !important;
+    border: none !important;
+
+    padding: 14px 25px !important;
+    width: 100%;
+    transition: 0.3s;
+}
+
+/* Button hover */
+.stButton > button:hover {
+    background: linear-gradient(
+        90deg,
+        #FBBF24,
+        #FF8C42
+    ) !important;
+
+    color: #101B2D !important;
+    transform: scale(1.02);
+}
+
+/* Expander */
+.streamlit-expanderHeader {
+    background-color: #D9F2E6!important;
+    color: #102A25 !important;
+    border: 1px solid #38BDF8 !important;
+    border-radius: 10px !important;
+    font-weight: bold !important;
+}
+
+/*Footer*/
+.stCaption {
+    color: #CBD5E1 !important;
+    text-align: center;
+    font-size: 14px !important;
+    font-style: italic;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
 st.title("**🏠Household Appliances Energy Consumption Prediction(Wh)**")
 
 st.subheader("This app predicts the energy consumption of household appliances based on sensor readings using a Gradient Boosting model.")  
-
 st.write("Enter the household sensor readings to estimate Appliance Energy Consumption:")
-st.write("lights, energy use of light fixtures in the house in Wh")
-st.write("T1, Temperature in kitchen area, in Celsius")
-st.write("RH_1, Humidity in kitchen area, in %")
-st.write("T2, Temperature in living room area, in Celsius")
-st.write("RH_2, Humidity in living room area, in %")
-st.write("T3, Temperature in laundry room area, in Celsius")
-st.write("RH_3, Humidity in laundry room area, in %")
-st.write("T4, Temperature in office room, in Celsius")
-st.write("RH_4, Humidity in office room, in %")
-st.write("T5, Temperature in bathroom, in Celsius")
-st.write("RH_5, Humidity in bathroom, in %")
-st.write("T6, Temperature outside the building (north side), in Celsius")
-st.write("RH_6, Humidity outside the building (north side), in %")
-st.write("T7, Temperature in ironing room , in Celsius")
-st.write("RH_7, Humidity in ironing room, in %")
-st.write("T8, Temperature in teenager room 2, in Celsius")
-st.write("RH_8, Humidity in teenager room 2, in %")
-st.write("T9, Temperature in parents room, in Celsius")
-st.write("RH_9, Humidity in parents room, in %")
-st.write("T_out, Temperature outside, in Celsius")
-st.write("Press_mm_hg, Pressure, in mm Hg")
-st.write("RH_out, Humidity outside, in %")
-st.write("Windspeed, Wind speed, in m/s")
-st.write("Visibility, Visibility, in km")
-st.write("Tdewpoint, Dew point, in °C")
 
 st.subheader("**Data Input**")
 st.write("Enter the household sensor readings to estimate Appliance Energy Consumption:")
 
-st.subheader("1. Household Sensor Readings")
+st.subheader("**1. Household Sensor Readings**")
 
 values = {}
 
-st.markdown("**Lights consumption**")
-values["lights"] = st.number_input("Lights energy consumption:", min_value=0.0, value=0.0)
+st.subheader("**a) Lights consumption**")
 
-st.markdown("**Indoor Temperatures (°C)**")
+values["lights"] = st.number_input(
+    "Lights energy consumption:", 
+    min_value=0.0,
+    value=0.0
+)
 
-for i in range(1, 10):
-     values[f"T{i}"] = st.number_input(f"T{i}", format="%.2f")
+st.subheader("**b) Indoor Temperatures (°C)**")
 
-st.markdown("**Indoor Relative Humidity (%)**")
 
-for i in range(1, 10):
-    values[f"RH_{i}"] = st.number_input(f"RH_{i}", min_value=0.0, max_value=100.0, format="%.2f")
+with st.expander("🌡️ Indoor Temperature Readings", expanded=True):
 
-st.markdown("**Outdoor Weather Indicators**")
-values["T_out"] = st.number_input("Outdoor temperature (°C)", format="%.2f")
-values["Press_mm_hg"] = st.number_input("Pressure (mm Hg)", format="%.2f")
-values["RH_out"] = st.number_input("Outdoor relative humidity (%)", min_value=0.0, max_value=100.0, format="%.2f")
-values["Windspeed"] = st.number_input("Wind speed (m/s)", format="%.2f")
-values["Visibility"] = st.number_input("Visibility (km)", format="%.2f")
-values["Tdewpoint"] = st.number_input("Dew point (°C)", format="%.2f")
+    for i in range(1, 10):
 
-feature_names = ['lights', 'T1', 'RH_1', 'T2', 'RH_2', 'T3', 'RH_3', 'T4', 'RH_4', 'T5', 'RH_5',
-                 'T6', 'RH_6', 'T7', 'RH_7', 'T8', 'RH_8', 'T9', 'RH_9',
-                 'T_out', 'Press_mm_hg', 'RH_out', 'Windspeed', 'Visibility', 'Tdewpoint']
+        values[f"T{i}"] = st.number_input(
+            f"T{i}",
+            format="%.2f"
+        )
 
-missing_features = [col for col in feature_names if col not in values]
+st.subheader("**c) Indoor Relative Humidity (%)**")
 
-if missing_features:
-    st.warning(f"Missing features: {', '.join(missing_features)}. Please provide values for all features.")
-    st.stop()
 
-input_data = pd.DataFrame([values[col] for col in feature_names], columns=feature_names)    
+with st.expander("💧 Indoor Humidity Readings", expanded=True):
+
+    for i in range(1, 10):
+
+        values[f"RH_{i}"] = st.number_input(
+            f"RH_{i}",
+            min_value=0.0,
+            max_value=100.0,
+            format="%.2f"
+        )
+
+st.subheader("**d) Outdoor Weather Indicators**")
+
+with st.expander("🌤️ Outdoor Weather Indicators", expanded=True):
+    
+    values["T_out"] = st.number_input("Outdoor Temperature (°C)")
+
+    values["Press_mm_hg"] = st.number_input("Pressure (mm Hg)")
+
+    values["RH_out"] = st.number_input(
+        "Outdoor Relative Humidity (%)",
+        min_value=0.0,
+        max_value=100.0
+    )
+
+    values["Windspeed"] = st.number_input("Wind Speed (m/s)")
+
+    values["Visibility"] = st.number_input("Visibility (km)")
+
+    values["Tdewpoint"] = st.number_input("Dew Point (°C)")
+
+
+feature_names = [
+    'lights', 'T1', 'RH_1', 'T2', 'RH_2', 'T3', 'RH_3', 'T4', 'RH_4', 'T5',
+    'RH_5','T6', 'RH_6', 'T7', 'RH_7', 'T8', 'RH_8', 'T9', 'RH_9','T_out', 
+    'Press_mm_hg', 'RH_out', 'Windspeed', 'Visibility', 'Tdewpoint'
+]
+
+input_data = pd.DataFrame(
+    [[values[col] for col in feature_names]], 
+    columns=feature_names
+)    
 
 # Prediction
-if st.button("Predict Energy Consumption"):
-    scaled_input = scaler.transform(input_data)
-    prediction = model.predict(scaled_input)
-    st.success(f"Predicted Appliance Energy Consumption: {prediction[0]:.2f} Wh")
+st.markdown("---")
+
+if st.button("⚡ Predict Energy Consumption"):
+    try:
+        scaled_input = scaler.transform(input_data)
+        prediction = model.predict(scaled_input)
+
+        st.success(f"Predicted Appliance Energy Consumption: {prediction[0]:.2f} Wh")
+
+    except Exception as e:
+        st.error(f"Error in prediction: {e}")
 
 st.markdown("---")
-st.caption("Note: The predictions are based on a Gradient Boosting model trained on historical data. Actual energy consumption may vary based on various factors.")
+st.caption(
+    "Note: The predictions are based on a Gradient Boosting model trained on historical data. "
+    "Actual energy consumption may vary based on various factors."
+)
