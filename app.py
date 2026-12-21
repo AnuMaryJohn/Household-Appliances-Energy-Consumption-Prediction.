@@ -8,10 +8,10 @@ from datetime import datetime, time
 model = joblib.load('prediction_model.pkl')
 scaler = joblib.load('scaler.pkl')
 
-st.set_page_config(page_title='Appliances Energy Consumption Prediction(Random Forest)', page_icon="🏠", layout='Centered')
+st.set_page_config(page_title='Appliances Energy Consumption Prediction Gradient Boosting', page_icon="🏠", layout='Centered')
 st.title("**🏠Household Appliances Energy Consumption Prediction(Wh)**")
 
-st.subheader("This app predicts the energy consumption of household appliances based on sensor readings using a Random Forest model.")  
+st.subheader("This app predicts the energy consumption of household appliances based on sensor readings using a Gradient Boosting model.")  
 
 st.write("Enter the household sensor readings to estimate Appliance Energy Consumption:")
 st.write("lights, energy use of light fixtures in the house in Wh")
@@ -43,15 +43,7 @@ st.write("Tdewpoint, Dew point, in °C")
 st.subheader("**Data Input**")
 st.write("Enter the household sensor readings to estimate Appliance Energy Consumption:")
 
-st.subheader("1. Date and time")
-c1, c2 = st.columns(2)
-with c1:
-    selected_date = st.date_input("Observation date")
-with c2:
-    selected_time = st.time_input("Observation time")
-date = pd.Timestamp(datetime.combine(selected_date, selected_time))
-
-st.subheader("2. Household Sensor Readings")
+st.subheader("1. Household Sensor Readings")
 
 values = {}
 
@@ -95,4 +87,4 @@ if st.button("Predict Energy Consumption"):
     st.success(f"Predicted Appliance Energy Consumption: {prediction[0]:.2f} Wh")
 
 st.markdown("---")
-st.caption("Note: The predictions are based on a Random Forest model trained on historical data. Actual energy consumption may vary based on various factors.")
+st.caption("Note: The predictions are based on a Gradient Boosting model trained on historical data. Actual energy consumption may vary based on various factors.")
